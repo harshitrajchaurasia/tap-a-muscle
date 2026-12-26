@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, Tabs } from 'expo-router';
-import { Platform, Pressable, StyleSheet } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
@@ -38,11 +38,19 @@ export default function TabLayout() {
             <Ionicons name={focused ? 'body' : 'body-outline'} size={layout.tabIconSize} color={color} />
           ),
           headerRight: () => (
-            <Link href="/settings" asChild>
-              <Pressable style={styles.headerButton} hitSlop={8}>
-                <Ionicons name="settings-outline" size={22} color={c.barText} />
-              </Pressable>
-            </Link>
+            <View style={styles.headerRow}>
+              {Platform.OS === 'web' && (
+                // the web demo is reached from the portfolio, so it links back; the phone apps don't
+                <Link href="https://harshit.saakura.dev/" style={[styles.back, { color: c.barText }]}>
+                  <Ionicons name="arrow-back" size={15} color={c.barText} /> Portfolio
+                </Link>
+              )}
+              <Link href="/settings" asChild>
+                <Pressable style={styles.headerButton} hitSlop={8}>
+                  <Ionicons name="settings-outline" size={22} color={c.barText} />
+                </Pressable>
+              </Link>
+            </View>
           ),
         }}
       />
@@ -79,6 +87,17 @@ export default function TabLayout() {
 }
 
 const styles = StyleSheet.create({
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  back: {
+    fontFamily: labelFont,
+    fontSize: 16,
+    letterSpacing: 0.3,
+    opacity: 0.8,
+    marginRight: spacing.lg,
+  },
   headerButton: {
     marginRight: spacing.lg,
     padding: spacing.xs,
