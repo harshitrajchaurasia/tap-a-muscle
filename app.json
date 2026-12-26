@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#17191c"
     },
     "ios": {
       "supportsTablet": true,
@@ -18,7 +18,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#17191c",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -33,7 +33,7 @@
       "name": "Tap a Muscle",
       "shortName": "Tap a Muscle",
       "description": "Find exercises by tapping muscles on an interactive body map. 100% offline.",
-      "themeColor": "#2f95dc",
+      "themeColor": "#17191c",
       "backgroundColor": "#ffffff"
     },
     "plugins": [
