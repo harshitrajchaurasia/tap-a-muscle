@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, Tabs } from 'expo-router';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
@@ -9,6 +9,8 @@ import { headingFont, labelFont, layout, spacing } from '@/constants/Theme';
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const c = Colors[colorScheme];
+  // phones: the two web links shrink to their icons so the title keeps its room
+  const compact = useWindowDimensions().width < 600;
 
   return (
     <Tabs
@@ -41,9 +43,14 @@ export default function TabLayout() {
             <View style={styles.headerRow}>
               {Platform.OS === 'web' && (
                 // the web demo is reached from the portfolio, so it links back; the phone apps don't
-                <Link href="https://harshit.saakura.dev/" style={[styles.back, { color: c.barText }]}>
-                  <Ionicons name="arrow-back" size={15} color={c.barText} /> Portfolio
-                </Link>
+                <>
+                  <Link href="https://harshit.saakura.dev/projects/#tap-a-muscle" aria-label="More projects" style={[styles.back, { color: c.barText }]}>
+                    <Ionicons name="grid-outline" size={compact ? 19 : 14} color={c.barText} />{compact ? null : ' More projects'}
+                  </Link>
+                  <Link href="https://github.com/harshitrajchaurasia/tap-a-muscle" target="_blank" aria-label="View on GitHub" style={[styles.back, { color: c.barText }]}>
+                    <Ionicons name="logo-github" size={compact ? 20 : 15} color={c.barText} />{compact ? null : ' View on GitHub'}
+                  </Link>
+                </>
               )}
               <Link href="/settings" asChild>
                 <Pressable style={styles.headerButton} hitSlop={8}>
