@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
+import { BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, useFonts } from '@expo-google-fonts/barlow-condensed';
 import { Component, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -15,7 +16,7 @@ import Animated, {
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
-import { animation, spacing, typography } from '@/constants/Theme';
+import { animation, headingFont, spacing, typography } from '@/constants/Theme';
 import { initializeDatabase } from '@/db/schema';
 
 export { ErrorBoundary } from 'expo-router';
@@ -196,7 +197,7 @@ class VfsErrorBoundary extends Component<VfsBoundaryProps, VfsBoundaryState> {
           </Text>
           <Pressable
             onPress={this.handleManualReload}
-            style={[layoutStyles.reloadButton, { backgroundColor: '#2f95dc' }]}
+            style={[layoutStyles.reloadButton, { backgroundColor: '#c8102e' }]}
           >
             <Text style={[layoutStyles.reloadButtonText, { color: '#fff' }]}>Reload Page</Text>
           </Pressable>
@@ -210,6 +211,7 @@ class VfsErrorBoundary extends Component<VfsBoundaryProps, VfsBoundaryState> {
 
 export default function RootLayout() {
   const [showSplash, setShowSplash] = useState(true);
+  const [fontsReady, fontError] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_700Bold });
 
   useEffect(() => {
     SplashScreen.hideAsync();
@@ -218,6 +220,8 @@ export default function RootLayout() {
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
   }, []);
+
+  if (!fontsReady && !fontError) return null; // no font is better than no app
 
   return (
     <VfsErrorBoundary>
@@ -240,13 +244,19 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
+  const c = Colors[colorScheme];
+  const base = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
+  // the navigation bars use `card` and `text`: black rubber with white lettering
+  const theme = { ...base, colors: { ...base.colors, primary: c.tint, background: c.background, card: c.bar, text: c.barText, border: c.bar } };
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={theme}>
       <Stack
         screenOptions={{
           animation: 'fade_from_bottom',
           animationDuration: 250,
+          headerTitleStyle: { fontFamily: headingFont, fontSize: 27 },
+          headerTintColor: c.barText,
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

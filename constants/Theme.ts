@@ -14,29 +14,36 @@ export const spacing = {
 
 // ─── Border Radius ───────────────────────────────────────────────────
 export const radii = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  sm: 4,
+  md: 6,
+  lg: 8,
+  xl: 12,
   full: 9999,
 } as const;
 
 // ─── Typography Scale ────────────────────────────────────────────────
+/** Condensed athletic lettering for headings, buttons and labels. Loaded in app/_layout.tsx */
+export const headingFont = 'BarlowCondensed_700Bold';
+export const labelFont = 'BarlowCondensed_600SemiBold';
+
 export const typography = {
   heading1: {
-    fontSize: 28,
-    fontWeight: '700',
-    lineHeight: 34,
+    fontFamily: headingFont,
+    fontSize: 36,
+    fontWeight: 'normal',
+    lineHeight: 40,
   } satisfies TextStyle,
   heading2: {
-    fontSize: 22,
-    fontWeight: '600',
-    lineHeight: 28,
+    fontFamily: headingFont,
+    fontSize: 28,
+    fontWeight: 'normal',
+    lineHeight: 32,
   } satisfies TextStyle,
   heading3: {
-    fontSize: 18,
-    fontWeight: '600',
-    lineHeight: 24,
+    fontFamily: headingFont,
+    fontSize: 23,
+    fontWeight: 'normal',
+    lineHeight: 27,
   } satisfies TextStyle,
   body: {
     fontSize: 16,
@@ -69,9 +76,10 @@ export const typography = {
     lineHeight: 16,
   } satisfies TextStyle,
   label: {
-    fontSize: 13,
-    fontWeight: '500',
-    lineHeight: 18,
+    fontFamily: labelFont,
+    fontSize: 16,
+    fontWeight: 'normal',
+    lineHeight: 20,
   } satisfies TextStyle,
   tag: {
     fontSize: 11,
@@ -79,14 +87,16 @@ export const typography = {
     lineHeight: 14,
   } satisfies TextStyle,
   button: {
-    fontSize: 16,
-    fontWeight: '600',
-    lineHeight: 22,
+    fontFamily: labelFont,
+    fontSize: 20,
+    fontWeight: 'normal',
+    lineHeight: 24,
   } satisfies TextStyle,
   buttonSmall: {
-    fontSize: 14,
-    fontWeight: '600',
-    lineHeight: 18,
+    fontFamily: labelFont,
+    fontSize: 18,
+    fontWeight: 'normal',
+    lineHeight: 21,
   } satisfies TextStyle,
 } as const;
 

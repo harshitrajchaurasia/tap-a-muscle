@@ -4,7 +4,7 @@ import { Platform, Pressable, StyleSheet } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
-import { layout, spacing } from '@/constants/Theme';
+import { headingFont, labelFont, layout, spacing } from '@/constants/Theme';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -13,15 +13,16 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: c.tint,
-        tabBarInactiveTintColor: c.tabIconDefault,
+        tabBarActiveTintColor: c.barActive,
+        tabBarInactiveTintColor: c.barIdle,
         headerShown: Platform.OS !== 'web' || typeof window !== 'undefined',
         tabBarShowLabel: true,
+        headerTitleStyle: { fontFamily: headingFont, fontSize: 27, fontWeight: 'normal' },
         tabBarLabelStyle: styles.tabLabel,
         tabBarItemStyle: styles.tabItem,
         tabBarStyle: {
-          borderTopColor: c.border,
-          backgroundColor: c.card,
+          borderTopColor: c.bar,
+          backgroundColor: c.bar,
           height: Platform.OS === 'ios' ? 88 : 64,
           paddingBottom: Platform.OS === 'ios' ? 24 : 8,
           paddingTop: 8,
@@ -38,7 +39,7 @@ export default function TabLayout() {
           headerRight: () => (
             <Link href="/settings" asChild>
               <Pressable style={styles.headerButton} hitSlop={8}>
-                <Ionicons name="settings-outline" size={22} color={c.tint} />
+                <Ionicons name="settings-outline" size={22} color={c.barText} />
               </Pressable>
             </Link>
           ),
@@ -81,8 +82,8 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
   },
   tabLabel: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontFamily: labelFont,
+    fontSize: 14,
     marginTop: 2,
   },
   tabItem: {

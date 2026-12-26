@@ -192,7 +192,6 @@ const styles = StyleSheet.create({
     width: 28,
     ...typography.label,
     textAlign: 'center',
-    fontWeight: '600',
   },
   inputCol: {
     flex: 1,

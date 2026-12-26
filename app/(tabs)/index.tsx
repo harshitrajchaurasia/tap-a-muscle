@@ -18,6 +18,7 @@ import type { Slug } from '@/data/bodyPaths';
 
 import { AnimatedButton } from '@/components/AnimatedPressable';
 import { BodyMap } from '@/components/BodyMap';
+import { Plate } from '@/components/Plate';
 import { BodyMapLabels, LabelsToggle } from '@/components/BodyMapLabels';
 import { CollapsibleResultsHeader, type PageSize } from '@/components/CollapsibleResultsHeader';
 import { ExpandableExerciseCard } from '@/components/ExpandableExerciseCard';
@@ -68,17 +69,13 @@ function CategoryChips({ counts }: { counts?: Record<string, number> }) {
               style={[
                 chipStyles.chip,
                 {
-                  backgroundColor: isActive ? c.primary : c.card,
-                  borderColor: isActive ? c.primary : c.border,
+                  backgroundColor: isActive ? c.bar : c.card,
+                  borderColor: isActive ? c.bar : c.border,
                 },
               ]}
               haptic="light"
             >
-              <Ionicons
-                name={cat.icon as keyof typeof Ionicons.glyphMap}
-                size={14}
-                color={isActive ? '#fff' : c.primary}
-              />
+              <Plate id={cat.id} icon={cat.icon} size={26} />
               <Text style={[chipStyles.chipLabel, { color: isActive ? '#fff' : c.text }]}>
                 {cat.label}
               </Text>
@@ -472,17 +469,13 @@ export default function HomeScreen() {
                         s.wideCatCard,
                         shadows[colorScheme].card,
                         {
-                          backgroundColor: isActive ? c.primary : c.card,
-                          borderColor: isActive ? c.primary : c.border,
+                          backgroundColor: isActive ? c.bar : c.card,
+                          borderColor: isActive ? c.bar : c.border,
                         },
                       ]}
                       haptic="light"
                     >
-                      <Ionicons
-                        name={cat.icon as keyof typeof Ionicons.glyphMap}
-                        size={24}
-                        color={isActive ? '#fff' : c.primary}
-                      />
+                      <Plate id={cat.id} icon={cat.icon} size={44} />
                       <Text
                         style={[s.wideCatLabel, { color: isActive ? '#fff' : c.text }]}
                         numberOfLines={1}
@@ -731,7 +724,7 @@ const s = StyleSheet.create({
     minWidth: 160,
     flexGrow: 1,
   },
-  wideCatLabel: { ...typography.body, fontWeight: '600' },
+  wideCatLabel: { ...typography.heading3 },
   wideCatCount: { ...typography.bodySmall, marginLeft: 'auto' },
   browseAllBtn: {
     flexDirection: 'row',

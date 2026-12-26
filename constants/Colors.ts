@@ -1,23 +1,29 @@
-const tintColorLight = '#2f95dc';
-const tintColorDark = '#5aadff';
+const tintColorLight = '#c8102e';
+const tintColorDark = '#ff5a63';
 
 const palette = {
   light: {
-    text: '#000',
-    secondaryText: '#666',
-    tertiaryText: '#999',
-    background: '#f8f8fa',
+    text: '#17191c',
+    secondaryText: '#4d535b',
+    tertiaryText: '#6a717a',
+    background: '#e9ebee',
     card: '#fff',
-    inputBackground: '#f2f2f7',
-    border: '#e5e5ea',
+    inputBackground: '#fff',
+    border: '#c9ced4',
     separator: '#c6c6c8',
     tint: tintColorLight,
     tabIconDefault: '#b0b0b0',
     tabIconSelected: tintColorLight,
 
+    // Rubber-black bars at the top and bottom, in both schemes
+    bar: '#17191c',
+    barText: '#fff',
+    barIdle: '#a9b0b8',
+    barActive: '#ffc20e',
+
     // Semantic action colors
     primary: tintColorLight,
-    primaryLight: '#e8f4fd',
+    primaryLight: '#fbe3e6',
     destructive: '#ff3b30',
     success: '#34c759',
     warning: '#f59e0b',
@@ -58,8 +64,8 @@ const palette = {
     text: '#fff',
     secondaryText: '#aaa',
     tertiaryText: '#666',
-    background: '#000',
-    card: '#1c1c1e',
+    background: '#101214',
+    card: '#1f2226',
     inputBackground: '#2c2c2e',
     border: '#333',
     separator: '#3a3a3c',
@@ -67,9 +73,15 @@ const palette = {
     tabIconDefault: '#666',
     tabIconSelected: tintColorDark,
 
+    // Rubber-black bars at the top and bottom, in both schemes
+    bar: '#17191c',
+    barText: '#fff',
+    barIdle: '#a9b0b8',
+    barActive: '#ffc20e',
+
     // Semantic action colors
     primary: tintColorDark,
-    primaryLight: '#1a3a5c',
+    primaryLight: '#4a1a20',
     destructive: '#ff453a',
     success: '#30d158',
     warning: '#ffd60a',
