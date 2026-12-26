@@ -154,7 +154,7 @@ export default function WorkoutDetailScreen() {
                   <Text style={[styles.statValue, { color: c.text }]}>
                     {formatVolume(session.totalVolume)}
                   </Text>
-                  <Text style={[styles.statLabel, { color: c.tertiaryText }]}>Volume</Text>
+                  <Text style={[styles.statLabel, { color: c.tertiaryText }]}>Weight lifted</Text>
                 </View>
               )}
             </View>

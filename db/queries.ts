@@ -57,19 +57,6 @@ export async function getExerciseById(db: SQLiteDatabase, id: string): Promise<E
   return row ? rowToExercise(row) : null;
 }
 
-export async function getExercisesByMuscle(
-  db: SQLiteDatabase,
-  muscle: string
-): Promise<Exercise[]> {
-  const rows = await db.getAllAsync<ExerciseRow>(
-    `SELECT * FROM exercises
-     WHERE primary_muscles LIKE ? OR secondary_muscles LIKE ?
-     ORDER BY name`,
-    [`%"${muscle}"%`, `%"${muscle}"%`]
-  );
-  return rows.map(rowToExercise);
-}
-
 export async function getExercisesByMuscles(
   db: SQLiteDatabase,
   muscles: string[]
@@ -78,8 +65,9 @@ export async function getExercisesByMuscles(
   const conditions = muscles.map(() => '(primary_muscles LIKE ? OR secondary_muscles LIKE ?)').join(' OR ');
   const params = muscles.flatMap((m) => [`%"${m}"%`, `%"${m}"%`]);
   const rows = await db.getAllAsync<ExerciseRow>(
-    `SELECT DISTINCT * FROM exercises WHERE ${conditions} ORDER BY name`,
-    params
+    `SELECT DISTINCT * FROM exercises WHERE ${conditions}
+     ORDER BY (${muscles.map(() => 'primary_muscles LIKE ?').join(' OR ')}) DESC, name`,
+    [...params, ...muscles.map((m) => `%"${m}"%`)]
   );
   return rows.map(rowToExercise);
 }
@@ -244,6 +232,8 @@ export async function deleteRoutine(
   db: SQLiteDatabase,
   id: string
 ): Promise<void> {
+  // Workouts done with this routine stay in the log, so let go of them first or the database refuses the delete
+  await db.runAsync('UPDATE workout_sessions SET routine_id = NULL WHERE routine_id = ?', [id]);
   await db.runAsync('DELETE FROM routines WHERE id = ?', [id]);
 }
 

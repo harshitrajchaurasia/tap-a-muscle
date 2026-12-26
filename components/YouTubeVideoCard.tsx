@@ -6,7 +6,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import YoutubePlayer from 'react-native-youtube-iframe';
 
 interface YouTubeVideoCardProps {
-  videoId: string | null;
+  videoId: string;
 }
 
 export function YouTubeVideoCard({ videoId }: YouTubeVideoCardProps) {
@@ -26,26 +26,6 @@ export function YouTubeVideoCard({ videoId }: YouTubeVideoCardProps) {
   const onError = useCallback(() => {
     setHasError(true);
   }, []);
-
-  if (!videoId) {
-    return (
-      <View
-        style={[
-          styles.card,
-          styles.placeholder,
-          { height: playerHeight, backgroundColor: c.card, borderColor: c.border },
-        ]}
-      >
-        <Text style={styles.placeholderIcon}>{'\uD83C\uDFA5'}</Text>
-        <Text style={[styles.placeholderTitle, { color: c.text }]}>
-          Video coming soon
-        </Text>
-        <Text style={[styles.placeholderSubtitle, { color: c.tertiaryText }]}>
-          Follow the steps below to perform this exercise
-        </Text>
-      </View>
-    );
-  }
 
   if (hasError) {
     return (

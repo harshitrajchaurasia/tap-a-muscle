@@ -106,7 +106,7 @@ export default function ExerciseDetailScreen() {
       )}
 
       {/* Video */}
-      <YouTubeVideoCard videoId={exercise.youtubeId} />
+      {exercise.youtubeId && <YouTubeVideoCard videoId={exercise.youtubeId} />}
 
       {/* Muscles */}
       <MotiView
@@ -115,7 +115,7 @@ export default function ExerciseDetailScreen() {
         transition={{ type: 'timing', duration: 400, delay: 200 }}
       >
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: c.text }]}>Primary Muscles</Text>
+          <Text style={[styles.sectionTitle, { color: c.text }]}>Muscles it trains</Text>
           <View style={styles.muscleList}>
             {exercise.primaryMuscles.map((muscle) => (
               <Text key={muscle} style={[styles.muscleChip, { backgroundColor: c.primaryMuscleBg, color: c.primaryMuscleText }]}>
@@ -127,7 +127,7 @@ export default function ExerciseDetailScreen() {
 
         {exercise.secondaryMuscles.length > 0 && (
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: c.text }]}>Secondary Muscles</Text>
+            <Text style={[styles.sectionTitle, { color: c.text }]}>Also helps</Text>
             <View style={styles.muscleList}>
               {exercise.secondaryMuscles.map((muscle) => (
                 <Text key={muscle} style={[styles.muscleChip, { backgroundColor: c.secondaryMuscleBg, color: c.secondaryMuscleText }]}>
@@ -147,7 +147,7 @@ export default function ExerciseDetailScreen() {
           transition={{ type: 'timing', duration: 400, delay: 300 }}
         >
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: c.text }]}>Instructions</Text>
+            <Text style={[styles.sectionTitle, { color: c.text }]}>How to do it</Text>
             {exercise.instructions.map((step, index) => (
               <View key={index} style={styles.instructionStep}>
                 <Text style={[styles.stepNumber, { color: c.tint }]}>

@@ -11,14 +11,6 @@ import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { animation, layout, radii, spacing, typography } from '@/constants/Theme';
 
-/** Available batch size options */
-export const PAGE_SIZE_OPTIONS = [20, 50, 100, 0] as const;
-export type PageSize = (typeof PAGE_SIZE_OPTIONS)[number];
-
-function pageSizeLabel(size: PageSize): string {
-  return size === 0 ? 'All' : String(size);
-}
-
 interface CollapsibleResultsHeaderProps {
   /** Text describing the results, e.g. "45 exercises for Chest" */
   headerText: string;
@@ -28,10 +20,6 @@ interface CollapsibleResultsHeaderProps {
   onToggleCollapse: () => void;
   /** Clear all selections */
   onClear: () => void;
-  /** Current page/batch size (0 = all) */
-  pageSize?: PageSize;
-  /** Called when user picks a new page size */
-  onPageSizeChange?: (size: PageSize) => void;
 }
 
 /**
@@ -43,8 +31,6 @@ export function CollapsibleResultsHeader({
   isCollapsed,
   onToggleCollapse,
   onClear,
-  pageSize,
-  onPageSizeChange,
 }: CollapsibleResultsHeaderProps) {
   const colorScheme = useColorScheme();
   const c = Colors[colorScheme];
@@ -81,38 +67,6 @@ export function CollapsibleResultsHeader({
         <Ionicons name="close" size={14} color={c.primary} />
         <Text style={[styles.clearBtnText, { color: c.primary }]}>Clear</Text>
       </AnimatedButton>
-
-      {/* Page-size selector */}
-      {pageSize != null && onPageSizeChange && !isCollapsed && (
-        <View style={styles.pageSizeRow}>
-          {PAGE_SIZE_OPTIONS.map((opt) => {
-            const active = opt === pageSize;
-            return (
-              <AnimatedButton
-                key={opt}
-                onPress={() => onPageSizeChange(opt)}
-                style={[
-                  styles.pageSizeChip,
-                  {
-                    backgroundColor: active ? c.primary : 'transparent',
-                    borderColor: active ? c.primary : c.border,
-                  },
-                ]}
-                haptic="light"
-              >
-                <Text
-                  style={[
-                    styles.pageSizeLabel,
-                    { color: active ? '#fff' : c.secondaryText },
-                  ]}
-                >
-                  {pageSizeLabel(opt)}
-                </Text>
-              </AnimatedButton>
-            );
-          })}
-        </View>
-      )}
     </View>
   );
 }
@@ -146,23 +100,5 @@ const styles = StyleSheet.create({
   },
   clearBtnText: {
     ...typography.buttonSmall,
-  },
-  pageSizeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginLeft: spacing.sm,
-  },
-  pageSizeChip: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radii.full,
-    borderWidth: 1,
-    minWidth: 32,
-    alignItems: 'center',
-  },
-  pageSizeLabel: {
-    ...typography.caption,
-    fontWeight: '600',
   },
 });

@@ -56,7 +56,7 @@ export function ExerciseLogSection({
       </AnimatedButton>
 
       {/* Set log table */}
-      <SetLogHeader />
+      <SetLogHeader editable={editable} />
       {group.sets.map((log) => (
         <SetLogRow
           key={log.id}

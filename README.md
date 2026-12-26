@@ -10,7 +10,8 @@ A workout app. Tap a muscle on the body map, get exercises for it, build a routi
 
 - Front and back body map you can tap
 - 873 exercises with pictures and steps, searchable and grouped by muscle
-- Favourites, routines, a workout timer and a log of every set
+- Favourites, a workout timer and a log of every set
+- Routines you build yourself, or a ready-made starter routine to begin with
 - Everything is saved on your own device in a small database
 
 ## Built with
@@ -26,7 +27,7 @@ npm ci
 npx expo start
 ```
 
-Press `w` for the browser, or scan the code with Expo Go. `npm run build:web` makes the version on GitHub Pages, `npm test` runs the 86 tests.
+Press `w` for the browser, or scan the code with Expo Go. `npm run build:web` makes the version on GitHub Pages, `npm test` runs the 87 tests.
 
 ## Credits
 

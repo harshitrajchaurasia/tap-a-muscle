@@ -31,7 +31,7 @@ export function SetLogRow({
   const [localReps, setLocalReps] = useState(log.reps?.toString() ?? '');
 
   const parseNum = (text: string): number | null => {
-    const n = parseFloat(text);
+    const n = parseFloat(text.replace(',', '.'));
     return isNaN(n) ? null : n;
   };
 
@@ -49,7 +49,7 @@ export function SetLogRow({
     onUpdate(log.id, { isCompleted: !log.isCompleted });
   }, [log.id, log.isCompleted, onUpdate]);
 
-  const inputColors = { backgroundColor: c.inputBackground, color: c.text };
+  const inputColors = { backgroundColor: c.inputBackground, color: c.text, borderColor: c.border };
 
   return (
     <View
@@ -146,23 +146,23 @@ export function SetLogRow({
 }
 
 /** Header row for the set log table. */
-export function SetLogHeader() {
+export function SetLogHeader({ editable = true }: { editable?: boolean }) {
   const colorScheme = useColorScheme();
   const c = Colors[colorScheme];
 
   return (
     <View style={styles.headerRow}>
-      <Text style={[styles.headerText, styles.setNumber, { color: c.tertiaryText }]}>
-        SET
+      <Text style={[styles.setNumber, styles.headerText, { color: c.tertiaryText }]}>
+        Set
       </Text>
       <Text style={[styles.headerText, styles.inputCol, { color: c.tertiaryText }]}>
-        WEIGHT
+        Weight, kg or lb
       </Text>
       <Text style={[styles.headerText, styles.inputCol, { color: c.tertiaryText }]}>
-        REPS
+        Reps
       </Text>
-      <View style={styles.checkButton} />
-      <View style={styles.removeBtn} />
+      <Text style={[styles.headerText, styles.checkButton, { color: c.tertiaryText }]}>Done</Text>
+      {editable && <View style={styles.removeBtn} />}
     </View>
   );
 }
@@ -183,10 +183,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   headerText: {
-    fontSize: 10,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '500',
+    textAlign: 'center',
   },
   setNumber: {
     width: 28,
@@ -201,6 +201,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs + 2,
     paddingHorizontal: spacing.sm,
     borderRadius: radii.sm,
+    borderWidth: 1,
+    minWidth: 0,
+    width: '100%',
     textAlign: 'center',
   },
   readonlyValue: {

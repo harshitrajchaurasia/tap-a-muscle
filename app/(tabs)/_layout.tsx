@@ -23,9 +23,9 @@ export default function TabLayout() {
         tabBarStyle: {
           borderTopColor: c.bar,
           backgroundColor: c.bar,
-          height: Platform.OS === 'ios' ? 88 : 64,
-          paddingBottom: Platform.OS === 'ios' ? 24 : 8,
-          paddingTop: 8,
+          height: Platform.OS === 'ios' ? 88 : 70,
+          paddingBottom: Platform.OS === 'ios' ? 24 : 6,
+          paddingTop: 4,
         },
       }}
     >
@@ -33,6 +33,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Tap a Muscle',
+          tabBarLabel: 'Muscles',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'body' : 'body-outline'} size={layout.tabIconSize} color={color} />
           ),
@@ -66,7 +67,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="history"
         options={{
-          title: 'Log',
+          title: 'Workout Log',
+          tabBarLabel: 'Log',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'time' : 'time-outline'} size={layout.tabIconSize} color={color} />
           ),
@@ -84,10 +86,11 @@ const styles = StyleSheet.create({
   tabLabel: {
     fontFamily: labelFont,
     fontSize: 14,
+    lineHeight: 18,
     marginTop: 2,
   },
   tabItem: {
-    paddingVertical: 4,
+    padding: 0, // on a phone more than this leaves no height for the name under the icon
     minHeight: 44,
   },
 });

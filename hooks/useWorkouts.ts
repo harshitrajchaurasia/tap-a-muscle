@@ -29,7 +29,7 @@ export function useWorkoutHistory() {
   const db = useSQLiteContext();
   const [sessions, setSessions] = useState<WorkoutSessionWithStats[]>([]);
   const [loading, setLoading] = useState(true);
-  const [hasMore, setHasMore] = useState(true);
+  const [hasMore, setHasMore] = useState(false);
   const PAGE_SIZE = 20;
 
   const refresh = useCallback(async () => {
@@ -47,7 +47,8 @@ export function useWorkoutHistory() {
   const loadMore = useCallback(async () => {
     if (!hasMore) return;
     const data = await getWorkoutSessions(db, PAGE_SIZE, sessions.length);
-    setSessions((prev) => [...prev, ...data]);
+    // the list may have been loaded again meanwhile: the same page must not be added twice
+    setSessions((prev) => (prev.length === sessions.length ? [...prev, ...data] : prev));
     setHasMore(data.length >= PAGE_SIZE);
   }, [db, sessions.length, hasMore]);
 

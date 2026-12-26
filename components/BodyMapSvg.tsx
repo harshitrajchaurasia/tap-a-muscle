@@ -152,16 +152,12 @@ function MuscleGroup({ part, fill, onPress }: MuscleGroupProps) {
   const handlePressIn = useCallback(() => setPressed(true), []);
   const handlePressOut = useCallback(() => setPressed(false), []);
 
-  // Web: onPress on <G>, hover CSS handles visual feedback
+  // Web: onPress on <G>. Animated fills never reach the page there, so the colour is a plain prop and CSS fades it
   if (Platform.OS === 'web') {
     return (
       <G onPress={handlePress}>
         {allPaths.map((d, i) => (
-          <AnimatedPath
-            key={`${part.slug}-${i}`}
-            d={d}
-            animatedProps={animatedProps}
-          />
+          <Path key={`${part.slug}-${i}`} d={d} fill={fill} />
         ))}
       </G>
     );

@@ -1,9 +1,9 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { SQLiteProvider } from 'expo-sqlite';
+import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, useFonts } from '@expo-google-fonts/barlow-condensed';
-import { Component, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Component, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
     FadeIn,
@@ -32,8 +32,10 @@ const DB_NAME = 'tap-a-muscle.db';
 /**
  * Animated splash overlay — shows a logo that scales up + fades in,
  * then fades out to reveal the app underneath.
+ * It keeps its own state: SQLiteProvider does not render again when only its children change.
  */
-function AnimatedSplash({ onComplete }: { onComplete: () => void }) {
+function AnimatedSplash() {
+  const [done, setDone] = useState(false);
   const colorScheme = useColorScheme();
   const c = Colors[colorScheme];
   const logoScale = useSharedValue(0.8);
@@ -46,7 +48,7 @@ function AnimatedSplash({ onComplete }: { onComplete: () => void }) {
 
     // Stage 2: after a short hold, fade everything out
     const timer = setTimeout(() => {
-      onComplete();
+      setDone(true);
     }, 900);
     return () => clearTimeout(timer);
   }, []);
@@ -55,6 +57,8 @@ function AnimatedSplash({ onComplete }: { onComplete: () => void }) {
     transform: [{ scale: logoScale.value }],
     opacity: logoOpacity.value,
   }));
+
+  if (done) return null;
 
   return (
     <Animated.View
@@ -67,7 +71,7 @@ function AnimatedSplash({ onComplete }: { onComplete: () => void }) {
           Tap a Muscle
         </Text>
         <Text style={[layoutStyles.splashSubtitle, { color: c.secondaryText }]}>
-          Tap. Discover. Train.
+          Every exercise, one tap away
         </Text>
       </Animated.View>
     </Animated.View>
@@ -209,16 +213,17 @@ class VfsErrorBoundary extends Component<VfsBoundaryProps, VfsBoundaryState> {
   }
 }
 
+// Kept outside the component: a new function on every render makes SQLiteProvider start again and drop the open screen
+async function openDatabase(db: SQLiteDatabase) {
+  await initializeDatabase(db);
+  clearReloadFlag(); // opened fine, so a later error may reload once again
+}
+
 export default function RootLayout() {
-  const [showSplash, setShowSplash] = useState(true);
   const [fontsReady, fontError] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_700Bold });
 
   useEffect(() => {
     SplashScreen.hideAsync();
-  }, []);
-
-  const handleSplashComplete = useCallback(() => {
-    setShowSplash(false);
   }, []);
 
   if (!fontsReady && !fontError) return null; // no font is better than no app
@@ -228,14 +233,10 @@ export default function RootLayout() {
       <Suspense fallback={<LoadingFallback />}>
         <SQLiteProvider
           databaseName={DB_NAME}
-          onInit={async (db) => {
-            await initializeDatabase(db);
-            // DB opened successfully — clear the auto-reload flag
-            clearReloadFlag();
-          }}
+          onInit={openDatabase}
         >
           <RootLayoutNav />
-          {showSplash && <AnimatedSplash onComplete={handleSplashComplete} />}
+          <AnimatedSplash />
         </SQLiteProvider>
       </Suspense>
     </VfsErrorBoundary>

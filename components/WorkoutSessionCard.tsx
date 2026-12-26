@@ -89,7 +89,7 @@ export function WorkoutSessionCard({
             <View style={styles.stat}>
               <Ionicons name="trending-up-outline" size={14} color={c.secondaryText} />
               <Text style={[styles.statText, { color: c.secondaryText }]}>
-                {formatVolume(session.totalVolume)} vol
+                {formatVolume(session.totalVolume)} lifted
               </Text>
             </View>
           )}

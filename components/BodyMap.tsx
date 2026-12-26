@@ -6,7 +6,6 @@ import { radii, spacing, typography } from '@/constants/Theme';
 import { type Slug } from '@/data/bodyPaths';
 import { bodyHighlighterToExerciseDb, SLUG_VISIBILITY } from '@/data/muscle-mapping';
 import { useAppStore } from '@/stores/appStore';
-import { MotiView } from 'moti';
 import { type ReactNode } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { type LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-native';
@@ -73,7 +72,7 @@ export function BodyMap({ onMuscleSelect, categoryHighlightSlugs, renderLabels, 
     style.id = id;
     style.textContent = [
       '#bodymap-container svg path {',
-      '  transition: filter 0.2s ease, opacity 0.15s ease;',
+      '  transition: fill 0.25s ease, filter 0.2s ease;',
       '  cursor: pointer;',
       '}',
       '#bodymap-container svg path:hover {',
@@ -130,22 +129,11 @@ export function BodyMap({ onMuscleSelect, categoryHighlightSlugs, renderLabels, 
           haptic="light"
         >
           <Text style={styles.toggleText}>
-            {bodySide === 'front' ? 'Show Back' : 'Show Front'}
+            {bodySide === 'front' ? 'See the back' : 'See the front'}
           </Text>
         </AnimatedButton>
         {extraButtons}
       </View>
-      {selectedMuscle && (
-        <MotiView
-          from={{ opacity: 0, translateY: -8 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: 'timing', duration: 250 }}
-        >
-          <Text style={[styles.selectedLabel, { color: Colors[colorScheme].text }]}>
-            Selected: {selectedMuscle.replace(/-/g, ' ')}
-          </Text>
-        </MotiView>
-      )}
     </View>
   );
 }
@@ -176,10 +164,5 @@ const styles = StyleSheet.create({
   toggleText: {
     color: '#fff',
     ...typography.buttonSmall,
-  },
-  selectedLabel: {
-    marginTop: spacing.sm,
-    ...typography.bodySmall,
-    textTransform: 'capitalize',
   },
 });

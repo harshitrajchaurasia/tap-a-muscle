@@ -20,15 +20,15 @@ import { AnimatedButton } from '@/components/AnimatedPressable';
 import { BodyMap } from '@/components/BodyMap';
 import { Plate } from '@/components/Plate';
 import { BodyMapLabels, LabelsToggle } from '@/components/BodyMapLabels';
-import { CollapsibleResultsHeader, type PageSize } from '@/components/CollapsibleResultsHeader';
+import { CollapsibleResultsHeader } from '@/components/CollapsibleResultsHeader';
 import { ExpandableExerciseCard } from '@/components/ExpandableExerciseCard';
 import { ScrollToTopFab } from '@/components/ScrollToTopFab';
 import { SearchBar } from '@/components/SearchBar';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { animation, layout, radii, shadows, spacing, typography } from '@/constants/Theme';
-import { bodyHighlighterToExerciseDb, MUSCLE_CATEGORIES, selectableBodyParts } from '@/data/muscle-mapping';
-import { useExercises, useExercisesByMuscle, useExercisesByMuscles } from '@/hooks/useExercises';
+import { bodyHighlighterToExerciseDb, MUSCLE_CATEGORIES } from '@/data/muscle-mapping';
+import { useExercises, useExercisesByMuscles } from '@/hooks/useExercises';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useSearch } from '@/hooks/useSearch';
 import { useAppStore } from '@/stores/appStore';
@@ -114,6 +114,9 @@ const chipStyles = StyleSheet.create({
 });
 
 // ─── Main home screen ───────────────────────────────────────────────
+/** Exercises shown at first, and added each time the list is scrolled to its end */
+const PAGE_SIZE = 20;
+
 /** Scroll threshold (px) before FAB appears — roughly body map + chips height */
 const SCROLL_FAB_THRESHOLD = 350;
 
@@ -131,9 +134,8 @@ export default function HomeScreen() {
   // Height available for body map SVG so everything fits without scrolling.
   // Subtract: search bar (~56) + tab bar (~56) + buttons row (~52) +
   // Muscle Groups section (~230) + paddings (~60).
-  const WIDE_CHROME_HEIGHT = 454;
-  const NARROW_CHROME_HEIGHT = 380;
-  const maxBodyHeight = Math.max(200, windowHeight - (isWide ? WIDE_CHROME_HEIGHT : NARROW_CHROME_HEIGHT));
+  const WIDE_CHROME_HEIGHT = 440;
+  const NARROW_CHROME_HEIGHT = 396;
 
   const {
     searchQuery,
@@ -148,6 +150,8 @@ export default function HomeScreen() {
   const { exercises: allExercises } = useExercises();
   const { isFavorite, toggle: toggleFavorite } = useFavorites();
 
+  const flatListRef = useRef<FlatList>(null);
+
   // ─── Collapse state ─────────────────────────────────────────────
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -155,7 +159,7 @@ export default function HomeScreen() {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
 
   // ─── Body map labels visibility ─────────────────────────────────
-  const [showLabels, setShowLabels] = useState(maxBodyHeight >= 400); // on a short window they would cover the body
+  const [showLabels, setShowLabels] = useState(true);
 
   // ─── Draggable split panel (wide layout only) ──────────────────
   const splitAnim = useRef(new Animated.Value(1)).current;
@@ -201,21 +205,19 @@ export default function HomeScreen() {
   ).current;
 
   // ─── Batch / page-size state ────────────────────────────────────
-  const DEFAULT_PAGE_SIZE: PageSize = 20;
-  const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE);
-  const [visibleCount, setVisibleCount] = useState<number>(DEFAULT_PAGE_SIZE as number);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   // Auto-expand and reset pagination when selection changes
   const selectionKey = `${selectedMuscle}|${selectedCategory}|${browseAll}|${searchQuery}`;
   useEffect(() => {
     setIsCollapsed(false);
-    setVisibleCount(pageSize || Infinity);
+    setVisibleCount(PAGE_SIZE);
     setExpandedIds(new Set());
-  }, [selectionKey, pageSize]);
+    flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [selectionKey]);
 
   // ─── Scroll-to-top FAB state ────────────────────────────────────
   const [showFab, setShowFab] = useState(false);
-  const flatListRef = useRef<FlatList>(null);
 
   const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const y = e.nativeEvent.contentOffset.y;
@@ -238,9 +240,11 @@ export default function HomeScreen() {
   }, []);
 
   // ─── Derived data ───────────────────────────────────────────────
-  const selectedExerciseDbMuscle = selectedMuscle
-    ? bodyHighlighterToExerciseDb[selectedMuscle as Slug]?.[0] ?? null
-    : null;
+  // One spot on the body can stand for several muscles: the upper back is middle back and lats
+  const tappedMuscles = useMemo(
+    () => (selectedMuscle && bodyHighlighterToExerciseDb[selectedMuscle as Slug]) || [],
+    [selectedMuscle],
+  );
 
   const categoryMuscles = useMemo(() => {
     if (!selectedCategory) return [];
@@ -269,26 +273,7 @@ export default function HomeScreen() {
     return counts;
   }, [allExercises]);
 
-  // Per-slug exercise counts for the body part list
-  const bodyPartCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const slug of selectableBodyParts) {
-      const dbMuscles = bodyHighlighterToExerciseDb[slug] ?? [];
-      const matched = new Set<string>();
-      for (const ex of allExercises) {
-        for (const muscle of dbMuscles) {
-          if (ex.primaryMuscles.includes(muscle) || ex.secondaryMuscles.includes(muscle)) {
-            matched.add(ex.id);
-            break;
-          }
-        }
-      }
-      counts[slug] = matched.size;
-    }
-    return counts;
-  }, [allExercises]);
-
-  const { exercises: muscleExercises } = useExercisesByMuscle(selectedExerciseDbMuscle);
+  const { exercises: muscleExercises } = useExercisesByMuscles(tappedMuscles);
   const { exercises: categoryExercises } = useExercisesByMuscles(categoryMuscles);
   const searchResults = useSearch(allExercises, searchQuery);
 
@@ -303,6 +288,12 @@ export default function HomeScreen() {
           : [];
 
   const hasSelection = !!(selectedMuscle || selectedCategory || browseAll || searchQuery.trim());
+
+  // On a phone the body shrinks once something is picked, so the exercises show without scrolling
+  const compact = !isWide && hasSelection && !isCollapsed;
+  const maxBodyHeight = compact
+    ? Math.max(170, windowHeight * 0.27)
+    : Math.max(200, windowHeight - (isWide ? WIDE_CHROME_HEIGHT : NARROW_CHROME_HEIGHT));
 
   // ─── Results panel (stays open once shown, manual collapse) ────
   const [panelOpen, setPanelOpen] = useState(false);
@@ -335,7 +326,6 @@ export default function HomeScreen() {
   }, [panelOpen, isWide]);
 
   // ─── Paginated slice ────────────────────────────────────────────
-  const effectivePageSize = pageSize || Infinity; // 0 = show all
   const visibleExercises = useMemo(
     () => displayedExercises.slice(0, visibleCount),
     [displayedExercises, visibleCount],
@@ -344,13 +334,8 @@ export default function HomeScreen() {
 
   const loadMore = useCallback(() => {
     if (!hasMore) return;
-    setVisibleCount((prev) => Math.min(prev + effectivePageSize, displayedExercises.length));
-  }, [hasMore, effectivePageSize, displayedExercises.length]);
-
-  const handlePageSizeChange = useCallback((size: PageSize) => {
-    setPageSize(size);
-    setVisibleCount(size || Infinity);
-  }, []);
+    setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, displayedExercises.length));
+  }, [hasMore, displayedExercises.length]);
 
   const getHeaderText = () => {
     if (searchQuery.trim())
@@ -361,7 +346,7 @@ export default function HomeScreen() {
       return `${displayedExercises.length} exercise${displayedExercises.length !== 1 ? 's' : ''} for ${cat?.label ?? selectedCategory}`;
     }
     if (selectedMuscle)
-      return `${displayedExercises.length} exercise${displayedExercises.length !== 1 ? 's' : ''} for ${selectedMuscle.replace(/-/g, ' ')}`;
+      return `${displayedExercises.length} exercise${displayedExercises.length !== 1 ? 's' : ''} for ${tappedMuscles.join(' and ')}`;
     return 'Tap a muscle or pick a group';
   };
 
@@ -418,20 +403,19 @@ export default function HomeScreen() {
 
   const renderLabelsOverlay = useCallback(
     (containerWidth: number, containerHeight: number) =>
-      showLabels ? (
+      showLabels && !compact ? (
         <BodyMapLabels
           bodySide={bodySide}
           selectedMuscle={selectedMuscle}
           onSelectMuscle={handleLabelSelect}
-          counts={bodyPartCounts}
           containerWidth={containerWidth}
           containerHeight={containerHeight}
         />
       ) : null,
-    [showLabels, bodySide, selectedMuscle, handleLabelSelect, bodyPartCounts],
+    [showLabels, compact, bodySide, selectedMuscle, handleLabelSelect],
   );
 
-  const labelsToggle = (
+  const labelsToggle = compact ? null : (
     <LabelsToggle visible={showLabels} onToggle={() => setShowLabels((p) => !p)} />
   );
 
@@ -450,6 +434,7 @@ export default function HomeScreen() {
               contentContainerStyle={s.wideLeftContent}
               showsVerticalScrollIndicator={false}
             >
+            <Text style={[s.wideIntro, { color: c.text }]}>Tap a muscle to see the exercises that train it</Text>
             <BodyMap
               categoryHighlightSlugs={categoryHighlightSlugs}
               renderLabels={renderLabelsOverlay}
@@ -497,24 +482,21 @@ export default function HomeScreen() {
                     </AnimatedButton>
                   );
                 })}
+                <AnimatedButton
+                  onPress={() => setBrowseAll(!browseAll)}
+                  style={[
+                    s.wideCatCard,
+                    shadows[colorScheme].card,
+                    { backgroundColor: browseAll ? c.primary : c.card, borderColor: browseAll ? c.primary : c.border },
+                  ]}
+                  haptic="light"
+                >
+                  <Text style={[s.wideCatLabel, { color: browseAll ? '#fff' : c.primary }]}>All exercises</Text>
+                  <Text style={[s.wideCatCount, { color: browseAll ? 'rgba(255,255,255,0.7)' : c.tertiaryText }]}>
+                    {allExercises.length}
+                  </Text>
+                </AnimatedButton>
               </View>
-              <AnimatedButton
-                onPress={() => setBrowseAll(!browseAll)}
-                style={[
-                  s.browseAllBtn,
-                  { backgroundColor: browseAll ? c.primary : c.primaryLight },
-                ]}
-                haptic="light"
-              >
-                <Text style={[s.browseAllText, { color: browseAll ? '#fff' : c.primary }]}>
-                  {browseAll ? 'Clear Browse All' : 'Browse All Exercises'}
-                </Text>
-                <Ionicons
-                  name="arrow-forward"
-                  size={14}
-                  color={browseAll ? '#fff' : c.primary}
-                />
-              </AnimatedButton>
             </View>
           </ScrollView>
           </Animated.View>
@@ -552,8 +534,6 @@ export default function HomeScreen() {
                 isCollapsed={isCollapsed}
                 onToggleCollapse={handleToggleCollapse}
                 onClear={handleClear}
-                pageSize={pageSize}
-                onPageSizeChange={handlePageSizeChange}
               />
             )}
             <AnimatePresence>
@@ -602,7 +582,7 @@ export default function HomeScreen() {
               <View style={s.collapsedHint}>
                 <Ionicons name="layers-outline" size={20} color={c.tertiaryText} />
                 <Text style={[s.collapsedHintText, { color: c.tertiaryText }]}>
-                  {displayedExercises.length} exercises hidden — tap header to expand
+                  {displayedExercises.length} exercises hidden. Tap the line above to show them
                 </Text>
               </View>
             )}
@@ -632,6 +612,9 @@ export default function HomeScreen() {
             {/* Body map — ALWAYS visible, with category highlighting */}
             {!searchQuery.trim() && (
               <View>
+                {!hasSelection && (
+                  <Text style={[s.wideIntro, { color: c.text }]}>Tap a muscle to see its exercises</Text>
+                )}
                 <BodyMap
                   categoryHighlightSlugs={categoryHighlightSlugs}
                   renderLabels={renderLabelsOverlay}
@@ -651,16 +634,7 @@ export default function HomeScreen() {
                 isCollapsed={isCollapsed}
                 onToggleCollapse={handleToggleCollapse}
                 onClear={handleClear}
-                pageSize={pageSize}
-                onPageSizeChange={handlePageSizeChange}
               />
-            ) : !searchQuery.trim() ? (
-              <View style={s.mobilePrompt}>
-                <Ionicons name="finger-print-outline" size={20} color={c.tertiaryText} />
-                <Text style={[s.mobilePromptText, { color: c.tertiaryText }]}>
-                  Tap a muscle above or pick a category
-                </Text>
-              </View>
             ) : null}
 
             {/* Collapsed hint (when results are hidden) */}
@@ -668,7 +642,7 @@ export default function HomeScreen() {
               <View style={s.collapsedHint}>
                 <Ionicons name="layers-outline" size={20} color={c.tertiaryText} />
                 <Text style={[s.collapsedHintText, { color: c.tertiaryText }]}>
-                  {displayedExercises.length} exercises hidden — tap header to expand
+                  {displayedExercises.length} exercises hidden. Tap the line above to show them
                 </Text>
               </View>
             )}
@@ -711,6 +685,7 @@ const s = StyleSheet.create({
     marginTop: spacing.md,
     gap: spacing.sm,
   },
+  wideIntro: { ...typography.heading3, textAlign: 'center', marginTop: spacing.sm },
   sectionTitle: { ...typography.heading3, marginBottom: spacing.xs },
   wideCatGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   wideCatCard: {
@@ -726,16 +701,6 @@ const s = StyleSheet.create({
   },
   wideCatLabel: { ...typography.heading3 },
   wideCatCount: { ...typography.bodySmall, marginLeft: 'auto' },
-  browseAllBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-    borderRadius: radii.sm,
-    marginTop: spacing.xs,
-  },
-  browseAllText: { ...typography.buttonSmall },
   wideRight: { flex: 1 },
   wideRightAnimated: { overflow: 'hidden' },
   wideResultsContent: { flex: 1 },
@@ -802,16 +767,5 @@ const s = StyleSheet.create({
     textAlign: 'center',
     paddingVertical: spacing.lg,
   },
-
-  // Mobile prompt
-  mobilePrompt: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: layout.screenPadding,
-  },
-  mobilePromptText: { ...typography.bodySmall },
 
 });

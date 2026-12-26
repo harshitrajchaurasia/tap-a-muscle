@@ -12,13 +12,14 @@ import {
 } from 'react-native';
 
 import { AnimatedButton } from '@/components/AnimatedPressable';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ExerciseImage } from '@/components/ExerciseImage';
 import { Skeleton, SkeletonLines } from '@/components/SkeletonLoader';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { layout, radii, spacing, typography } from '@/constants/Theme';
 import type { RoutineExercise } from '@/db/queries';
-import { useRoutineDetail } from '@/hooks/useRoutines';
+import { useRoutineDetail, useRoutines } from '@/hooks/useRoutines';
 import { useActiveWorkout } from '@/hooks/useWorkouts';
 
 function ExerciseRow({
@@ -56,16 +57,21 @@ function ExerciseRow({
   };
 
   const parseNum = (text: string): number | null => {
-    const n = parseInt(text, 10);
+    const n = parseFloat(text.replace(',', '.'));
     return isNaN(n) ? null : n;
   };
 
+  const whole = (text: string) => {
+    const n = parseNum(text);
+    return n === null ? null : Math.round(n);
+  };
+
   const commitSets = () => {
-    const v = parseNum(localSets);
+    const v = whole(localSets);
     if (v !== item.targetSets) onUpdate(item.id, { targetSets: v });
   };
   const commitReps = () => {
-    const v = parseNum(localReps);
+    const v = whole(localReps);
     if (v !== item.targetReps) onUpdate(item.id, { targetReps: v });
   };
   const commitWeight = () => {
@@ -73,7 +79,7 @@ function ExerciseRow({
     if (v !== item.targetWeight) onUpdate(item.id, { targetWeight: v });
   };
 
-  const inputColors = { backgroundColor: c.inputBackground, color: c.text };
+  const inputColors = { backgroundColor: c.inputBackground, color: c.text, borderColor: c.border };
 
   return (
     <View
@@ -146,14 +152,14 @@ function ExerciseRow({
         </View>
         <View style={styles.targetField}>
           <Text style={[styles.targetLabel, { color: c.tertiaryText }]}>
-            Weight
+            Weight, kg or lb
           </Text>
           <TextInput
             style={[styles.targetInput, inputColors]}
             value={localWeight}
             onChangeText={setLocalWeight}
             onBlur={commitWeight}
-            keyboardType="number-pad"
+            keyboardType="decimal-pad"
             placeholder="—"
             placeholderTextColor={c.tertiaryText}
             accessibilityLabel="Target weight"
@@ -180,6 +186,8 @@ export default function RoutineDetailScreen() {
   const { isActive, startWorkout } = useActiveWorkout();
   const [startingWorkout, setStartingWorkout] = useState(false);
 
+  const { remove: deleteRoutine } = useRoutines();
+  const [showDelete, setShowDelete] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState('');
   const [editDescription, setEditDescription] = useState('');
@@ -243,6 +251,19 @@ export default function RoutineDetailScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: c.background }]}>
+      <ConfirmDialog
+        visible={showDelete}
+        title="Delete Routine"
+        message={`Delete "${routine.name}"? Workouts you already did stay in your log.`}
+        confirmLabel="Delete"
+        destructive
+        onConfirm={async () => {
+          setShowDelete(false);
+          await deleteRoutine(routine.id);
+          router.dismissTo('/workouts');
+        }}
+        onCancel={() => setShowDelete(false)}
+      />
       <FlatList
         data={exercises}
         keyExtractor={(item) => item.id}
@@ -320,7 +341,8 @@ export default function RoutineDetailScreen() {
                 {exercises.length > 0 && (
                   <AnimatedButton
                     onPress={async () => {
-                      if (startingWorkout || isActive) return;
+                      if (isActive) return router.push('/workout/active');
+                      if (startingWorkout) return;
                       setStartingWorkout(true);
                       try {
                         await startWorkout(routine.name, routine.id);
@@ -329,17 +351,17 @@ export default function RoutineDetailScreen() {
                         setStartingWorkout(false);
                       }
                     }}
-                    disabled={startingWorkout || isActive}
+                    disabled={startingWorkout}
                     haptic="medium"
                     style={[
                       styles.startWorkoutButton,
                       { backgroundColor: c.success },
-                      (startingWorkout || isActive) && { opacity: 0.5 },
+                      startingWorkout && { opacity: 0.5 },
                     ]}
                   >
                     <Ionicons name="play" size={18} color="#fff" />
                     <Text style={styles.startWorkoutText}>
-                      {isActive ? 'Workout in progress' : startingWorkout ? 'Starting...' : 'Start Workout'}
+                      {isActive ? 'Back to your workout' : startingWorkout ? 'Starting...' : 'Start Workout'}
                     </Text>
                   </AnimatedButton>
                 )}
@@ -367,6 +389,11 @@ export default function RoutineDetailScreen() {
               No exercises added yet.{'\n'}Tap &quot;+ Add&quot; to get started.
             </Text>
           </View>
+        }
+        ListFooterComponent={
+          <AnimatedButton onPress={() => setShowDelete(true)} style={styles.deleteButton} haptic="light">
+            <Text style={[styles.cancelButtonText, { color: c.destructive }]}>Delete this routine</Text>
+          </AnimatedButton>
         }
         contentContainerStyle={styles.listContent}
       />
@@ -461,15 +488,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   targetLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
     marginBottom: spacing.xs,
-    textTransform: 'uppercase',
+    textAlign: 'center',
   },
   targetInput: {
     ...typography.bodyMedium,
     padding: spacing.sm,
     borderRadius: radii.sm,
+    borderWidth: 1,
+    minWidth: 0,
+    width: '100%',
     textAlign: 'center',
   },
   emptyExercises: {
@@ -506,6 +536,11 @@ const styles = StyleSheet.create({
   },
   cancelButtonText: {
     ...typography.bodyMedium,
+  },
+  deleteButton: {
+    alignSelf: 'center',
+    padding: spacing.md,
+    marginTop: spacing.lg,
   },
   saveSmallButton: {
     paddingHorizontal: layout.screenPadding,

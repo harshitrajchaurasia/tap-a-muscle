@@ -154,7 +154,7 @@ export default function HistoryScreen() {
                 No workouts yet
               </Text>
               <Text style={[styles.emptySubtext, { color: c.tertiaryText }]}>
-                Start your first workout to begin tracking your progress
+                Finished workouts are kept here, with every set you did. Start an empty one now, or open a routine under Workouts.
               </Text>
               <AnimatedButton
                 onPress={handleStartWorkout}

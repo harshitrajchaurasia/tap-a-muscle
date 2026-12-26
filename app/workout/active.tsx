@@ -64,16 +64,6 @@ export default function ActiveWorkoutScreen() {
     router.back();
   }, [discardWorkout]);
 
-  const confirmDiscard = () => {
-    if (Platform.OS === 'web') {
-      if (confirm('Discard this workout? All logged data will be lost.')) {
-        handleDiscard();
-      }
-    } else {
-      setShowDiscardDialog(true);
-    }
-  };
-
   const startEditName = () => {
     setNameValue(session?.name ?? '');
     setEditingName(true);
@@ -150,7 +140,7 @@ export default function ActiveWorkoutScreen() {
       <ConfirmDialog
         visible={showDiscardDialog}
         title="Discard Workout"
-        message="All logged data will be lost. Are you sure?"
+        message="Everything you logged in this workout will be lost."
         confirmLabel="Discard"
         destructive
         onConfirm={handleDiscard}
@@ -160,7 +150,7 @@ export default function ActiveWorkoutScreen() {
       <ConfirmDialog
         visible={showFinishDialog}
         title="Finish Workout"
-        message={`Complete workout with ${completedSets}/${totalSets} sets done?`}
+        message={`You ticked off ${completedSets} of ${totalSets} sets. Save this workout to your log?`}
         confirmLabel={finishing ? 'Saving...' : 'Finish'}
         onConfirm={handleFinish}
         onCancel={() => setShowFinishDialog(false)}
@@ -208,8 +198,8 @@ export default function ActiveWorkoutScreen() {
 
             {/* Progress */}
             <Text style={[styles.progressText, { color: c.secondaryText }]}>
-              {completedSets} / {totalSets} sets completed
-              {logGroups.length > 0 ? ` · ${logGroups.length} exercise${logGroups.length !== 1 ? 's' : ''}` : ''}
+              {completedSets} of {totalSets} sets done
+              {logGroups.length > 0 ? `, ${logGroups.length} exercise${logGroups.length !== 1 ? 's' : ''}` : ''}
             </Text>
 
             {/* Section header */}
@@ -257,7 +247,7 @@ export default function ActiveWorkoutScreen() {
             {/* Action buttons */}
             <View style={styles.actionButtons}>
               <AnimatedButton
-                onPress={confirmDiscard}
+                onPress={() => setShowDiscardDialog(true)}
                 haptic="medium"
                 style={[styles.discardButton, { borderColor: c.destructive }]}
               >

@@ -39,7 +39,7 @@ function ExpandedContent({ exercise, c, isWide }: { exercise: Exercise; c: Color
       )}
 
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: c.text }]}>Primary Muscles</Text>
+        <Text style={[styles.sectionTitle, { color: c.text }]}>Muscles it trains</Text>
         <View style={styles.muscleList}>
           {exercise.primaryMuscles.map((muscle) => (
             <Text
@@ -54,7 +54,7 @@ function ExpandedContent({ exercise, c, isWide }: { exercise: Exercise; c: Color
 
       {exercise.secondaryMuscles.length > 0 && (
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: c.text }]}>Secondary Muscles</Text>
+          <Text style={[styles.sectionTitle, { color: c.text }]}>Also helps</Text>
           <View style={styles.muscleList}>
             {exercise.secondaryMuscles.map((muscle) => (
               <Text
@@ -70,7 +70,7 @@ function ExpandedContent({ exercise, c, isWide }: { exercise: Exercise; c: Color
 
       {exercise.instructions.length > 0 && (
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: c.text }]}>Instructions</Text>
+          <Text style={[styles.sectionTitle, { color: c.text }]}>How to do it</Text>
           {exercise.instructions.map((step, index) => (
             <View key={index} style={styles.instructionStep}>
               <Text style={[styles.stepNumber, { color: c.tint }]}>{index + 1}.</Text>
@@ -86,7 +86,7 @@ function ExpandedContent({ exercise, c, isWide }: { exercise: Exercise; c: Color
         accessibilityLabel={`View full details for ${exercise.name}`}
         accessibilityRole="link"
       >
-        <Text style={[styles.fullDetailsText, { color: c.primary }]}>View Full Details</Text>
+        <Text style={[styles.fullDetailsText, { color: c.primary }]}>Open full page</Text>
         <Ionicons name="arrow-forward" size={16} color={c.primary} />
       </Pressable>
     </View>
@@ -268,6 +268,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: spacing.sm,
     overflow: 'hidden',
+    textTransform: 'capitalize',
   },
   tagWide: {
     fontSize: 13,
@@ -277,6 +278,7 @@ const styles = StyleSheet.create({
   },
   muscles: {
     ...typography.label,
+    textTransform: 'capitalize',
   },
   musclesWide: {
     fontSize: 15,

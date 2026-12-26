@@ -15,6 +15,15 @@ import {
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 
+/** A first routine for somebody who just wants to look around or get going. */
+const STARTER: [exerciseId: string, targetSets: number, targetReps: number][] = [
+  ['Goblet_Squat', 3, 10],
+  ['Pushups', 3, 10],
+  ['One-Arm_Dumbbell_Row', 3, 10],
+  ['Dumbbell_Shoulder_Press', 3, 10],
+  ['Crunches', 3, 15],
+];
+
 /** Hook for listing all routines. */
 export function useRoutines() {
   const db = useSQLiteContext();
@@ -41,6 +50,12 @@ export function useRoutines() {
     [db, refresh]
   );
 
+  const createStarter = useCallback(async () => {
+    const routine = await createRoutine(db, 'Full Body Starter', 'Five exercises for the whole body. You need one pair of dumbbells.');
+    for (const [id, targetSets, targetReps] of STARTER) await addExerciseToRoutine(db, routine.id, id, { targetSets, targetReps });
+    return routine;
+  }, [db]);
+
   const remove = useCallback(
     async (id: string) => {
       await deleteRoutine(db, id);
@@ -49,7 +64,7 @@ export function useRoutines() {
     [db, refresh]
   );
 
-  return { routines, loading, refresh, create, remove };
+  return { routines, loading, refresh, create, createStarter, remove };
 }
 
 /** Hook for a single routine with its exercises. */

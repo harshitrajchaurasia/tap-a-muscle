@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
-import { AnimatePresence, MotiView } from 'moti';
+import { MotiView } from 'moti';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import type { Slug } from '@/data/bodyPaths';
+import Svg, { Circle, G, Line } from 'react-native-svg';
 
 import { AnimatedButton } from '@/components/AnimatedPressable';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { radii, spacing, typography } from '@/constants/Theme';
+import { PILL_HEIGHT, placeLabels, type MuscleDef } from '@/utils/placeLabels';
 
 // ─── Per-muscle accent colours ──────────────────────────────────────
 const ACCENT: Record<string, string> = {
@@ -28,44 +29,32 @@ const ACCENT: Record<string, string> = {
   calves:       '#06B6D4',
 };
 
-// ─── Muscle center positions ────────────────────────────────────────
-// Derived from the SVG viewBox (724 × 1448).  Values are % of container.
-//   x = (viewBox_x / 724) * 100
-//   y = (viewBox_y / 1448) * 100
-
-interface MuscleDef {
-  slug: Slug;
-  label: string;
-  x: number;
-  y: number;
-}
+// ─── Where each muscle is ───────────────────────────────────────────
+// x and y are % of the drawing, measured from the paths. `side` is where its label stands.
 
 const FRONT_MUSCLES: MuscleDef[] = [
-  { slug: 'neck',       label: 'Neck',      x: 50.0,  y: 10.5 },
-  { slug: 'deltoids',   label: 'Delts',     x: 29.5,  y: 17.5 },
-  { slug: 'chest',      label: 'Chest',     x: 59.5,  y: 22.5 },
-  { slug: 'biceps',     label: 'Biceps',    x: 25.0,  y: 27.0 },
-  { slug: 'abs',        label: 'Abs',       x: 50.0,  y: 33.0 },
-  { slug: 'forearm',    label: 'Forearm',   x: 20.0,  y: 38.0 },
-  { slug: 'obliques',   label: 'Obliques',  x: 60.0,  y: 38.0 },
-  { slug: 'adductors',  label: 'Adductors', x: 44.0,  y: 50.5 },
-  { slug: 'quadriceps', label: 'Quads',     x: 60.0,  y: 59.0 },
+  { slug: 'deltoids',   label: 'Delts',     x: 32.7, y: 24.2, side: 'left' },
+  { slug: 'biceps',     label: 'Biceps',    x: 28.0, y: 31.0, side: 'left' },
+  { slug: 'forearm',    label: 'Forearm',   x: 22.5, y: 41.5, side: 'left' },
+  { slug: 'quadriceps', label: 'Quads',     x: 38.2, y: 57.5, side: 'left' },
+  { slug: 'neck',       label: 'Neck',      x: 53.1, y: 19.2, side: 'right' },
+  { slug: 'chest',      label: 'Chest',     x: 60.0, y: 26.0, side: 'right' },
+  { slug: 'abs',        label: 'Abs',       x: 54.6, y: 32.0, side: 'right' },
+  { slug: 'obliques',   label: 'Obliques',  x: 61.2, y: 38.0, side: 'right' },
+  { slug: 'adductors',  label: 'Adductors', x: 57.6, y: 51.0, side: 'right' },
 ];
 
 const BACK_MUSCLES: MuscleDef[] = [
-  { slug: 'trapezius',  label: 'Traps',      x: 50.0,  y: 14.0 },
-  { slug: 'deltoids',   label: 'Delts',      x: 70.5,  y: 17.5 },
-  { slug: 'upper-back', label: 'Upper Back', x: 50.0,  y: 24.0 },
-  { slug: 'triceps',    label: 'Triceps',    x: 74.0,  y: 27.5 },
-  { slug: 'lower-back', label: 'Low Back',   x: 50.0,  y: 34.0 },
-  { slug: 'forearm',    label: 'Forearm',    x: 80.0,  y: 38.0 },
-  { slug: 'gluteal',    label: 'Glutes',     x: 50.0,  y: 44.5 },
-  { slug: 'hamstring',  label: 'Hamstrings', x: 58.0,  y: 59.0 },
-  { slug: 'calves',     label: 'Calves',     x: 42.0,  y: 75.0 },
+  { slug: 'trapezius',  label: 'Traps',      x: 45.0, y: 17.7, side: 'left' },
+  { slug: 'upper-back', label: 'Upper Back', x: 38.0, y: 26.0, side: 'left' },
+  { slug: 'lower-back', label: 'Low Back',   x: 44.9, y: 38.9, side: 'left' },
+  { slug: 'gluteal',    label: 'Glutes',     x: 41.0, y: 46.5, side: 'left' },
+  { slug: 'calves',     label: 'Calves',     x: 36.8, y: 73.3, side: 'left' },
+  { slug: 'deltoids',   label: 'Delts',      x: 68.4, y: 24.5, side: 'right' },
+  { slug: 'triceps',    label: 'Triceps',    x: 70.0, y: 30.5, side: 'right' },
+  { slug: 'forearm',    label: 'Forearm',    x: 76.5, y: 41.0, side: 'right' },
+  { slug: 'hamstring',  label: 'Hamstrings', x: 61.0, y: 60.0, side: 'right' },
 ];
-
-// Centering wrapper: pill floats inside this so it auto-centers on the point
-const WRAP = 140;
 
 // ─── Component ──────────────────────────────────────────────────────
 
@@ -73,21 +62,18 @@ interface BodyMapLabelsProps {
   bodySide: 'front' | 'back';
   selectedMuscle: string | null;
   onSelectMuscle: (slug: string) => void;
-  counts: Record<string, number>;
   containerWidth: number;
   containerHeight: number;
 }
 
 /**
- * On-body interactive muscle labels.
- * Small translucent pills sit directly on each muscle.
- * Tapping selects the muscle; the active pill expands with a glow + count badge.
+ * Muscle labels on both sides of the body, each with a line to its muscle, so the drawing stays free.
+ * Tapping selects the muscle; the active label fills with colour.
  */
 export function BodyMapLabels({
   bodySide,
   selectedMuscle,
   onSelectMuscle,
-  counts,
   containerWidth,
   containerHeight,
 }: BodyMapLabelsProps) {
@@ -97,21 +83,34 @@ export function BodyMapLabels({
 
   if (containerWidth <= 0 || containerHeight <= 0) return null;
 
+  const placed = placeLabels(muscles, containerHeight);
+  const inner = containerWidth * 0.1; // how far a label may reach over the edge of the drawing
+
   return (
     <View style={styles.overlay} pointerEvents="box-none">
-      {muscles.map((muscle, index) => {
+      <Svg width={containerWidth} height={containerHeight} style={styles.lines} pointerEvents="none">
+        {placed.map((m) => {
+          const active = selectedMuscle === m.slug;
+          const x = (m.x / 100) * containerWidth;
+          const y = (m.y / 100) * containerHeight;
+          const colour = active ? ACCENT[m.slug] : isDark ? '#9aa1ab' : '#6b727c';
+          return (
+            <G key={m.slug}>
+              <Line x1={m.side === 'left' ? inner : containerWidth - inner} y1={m.labelY} x2={x} y2={y} stroke={colour} strokeWidth={active ? 2.5 : 1.25} />
+              <Circle cx={x} cy={y} r={active ? 5 : 3.5} fill={ACCENT[m.slug]} stroke="#fff" strokeWidth={1.5} />
+            </G>
+          );
+        })}
+      </Svg>
+      {placed.map((muscle, index) => {
         const isActive = selectedMuscle === muscle.slug;
         const accent = ACCENT[muscle.slug] ?? '#6366f1';
-        const count = counts[muscle.slug] ?? 0;
-
-        const px = (muscle.x / 100) * containerWidth;
-        const py = (muscle.y / 100) * containerHeight;
 
         return (
           <MotiView
             key={`${bodySide}-${muscle.slug}`}
             from={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: 1, scale: isActive ? 1.18 : 1 }}
+            animate={{ opacity: 1, scale: 1 }}
             transition={{
               type: 'spring',
               damping: 14,
@@ -120,12 +119,8 @@ export function BodyMapLabels({
             }}
             style={[
               styles.labelWrap,
-              {
-                // Centred with left/top: the pop-in animation owns `transform` and would drop a translate here.
-                left: px - WRAP / 2,
-                top: py - 16,
-                zIndex: isActive ? 20 : 10,
-              },
+              muscle.side === 'left' ? { right: containerWidth - inner } : { left: containerWidth - inner },
+              { top: muscle.labelY - PILL_HEIGHT / 2, zIndex: isActive ? 20 : 10 },
             ]}
           >
             <AnimatedButton
@@ -133,11 +128,7 @@ export function BodyMapLabels({
               style={[
                 styles.pill,
                 {
-                  backgroundColor: isActive
-                    ? accent
-                    : isDark
-                      ? 'rgba(15, 23, 42, 0.75)'
-                      : 'rgba(255, 255, 255, 0.85)',
+                  backgroundColor: isActive ? accent : Colors[colorScheme].card,
                   borderColor: isActive ? accent : `${accent}70`,
                   borderWidth: isActive ? 2 : 1.5,
                 },
@@ -161,26 +152,6 @@ export function BodyMapLabels({
               >
                 {muscle.label}
               </Text>
-              <AnimatePresence>
-                {isActive && (
-                  <MotiView
-                    key="count"
-                    from={{ opacity: 0, scale: 0.5, width: 0 }}
-                    animate={{ opacity: 1, scale: 1, width: 'auto' as any }}
-                    exit={{ opacity: 0, scale: 0.5, width: 0 }}
-                    transition={{ type: 'spring', damping: 16, stiffness: 200 }}
-                  >
-                    <View
-                      style={[
-                        styles.countBadge,
-                        { backgroundColor: 'rgba(255,255,255,0.3)' },
-                      ]}
-                    >
-                      <Text style={styles.countText}>{count}</Text>
-                    </View>
-                  </MotiView>
-                )}
-              </AnimatePresence>
             </AnimatedButton>
           </MotiView>
         );
@@ -254,8 +225,10 @@ const styles = StyleSheet.create({
   },
   labelWrap: {
     position: 'absolute',
-    width: WRAP,
-    alignItems: 'center',
+  },
+  lines: {
+    ...StyleSheet.absoluteFillObject,
+    overflow: 'visible',
   },
   pill: {
     flexDirection: 'row',
@@ -264,9 +237,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: radii.full,
-    ...(Platform.OS === 'web'
-      ? ({ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' } as any)
-      : {}),
   },
   accentDot: {
     width: 6,
@@ -277,20 +247,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     lineHeight: 16,
-  },
-  countBadge: {
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: radii.full,
-    minWidth: 22,
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  countText: {
-    fontSize: 11,
-    fontWeight: '800',
-    lineHeight: 15,
-    color: '#fff',
   },
   toggleBtn: {
     flexDirection: 'row',

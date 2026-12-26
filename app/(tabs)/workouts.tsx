@@ -93,7 +93,14 @@ function RoutineCard({
 export default function WorkoutsScreen() {
   const colorScheme = useColorScheme();
   const c = Colors[colorScheme];
-  const { routines, loading, refresh, remove } = useRoutines();
+  const { routines, loading, refresh, createStarter, remove } = useRoutines();
+  const [adding, setAdding] = useState(false);
+
+  const addStarter = async () => {
+    setAdding(true);
+    const routine = await createStarter().finally(() => setAdding(false));
+    router.push({ pathname: '/routine/[id]', params: { id: routine.id } });
+  };
 
   // Refresh list whenever screen gets focus (e.g. after creating a routine)
   useFocusEffect(
@@ -131,8 +138,17 @@ export default function WorkoutsScreen() {
                 No routines yet
               </Text>
               <Text style={[styles.emptySubtext, { color: c.tertiaryText }]}>
-                Tap the + button to create your first workout routine
+                A routine is a list of exercises you do together. Take a ready-made one, or tap + to build your own.
               </Text>
+              <AnimatedButton
+                onPress={addStarter}
+                disabled={adding}
+                style={[styles.starter, { backgroundColor: c.primary }]}
+                haptic="medium"
+                accessibilityRole="button"
+              >
+                <Text style={[styles.starterText, { color: c.buttonText }]}>Add a starter routine</Text>
+              </AnimatedButton>
             </View>
           )
         }
@@ -178,6 +194,13 @@ const styles = StyleSheet.create({
     ...typography.bodySmall,
     textAlign: 'center',
   },
+  starter: {
+    marginTop: spacing.xl,
+    paddingHorizontal: spacing['2xl'],
+    paddingVertical: spacing.md,
+    borderRadius: layout.cardRadius,
+  },
+  starterText: { ...typography.button },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

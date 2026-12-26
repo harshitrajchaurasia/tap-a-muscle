@@ -1,4 +1,4 @@
-import { getAllExercises, getExercisesByMuscle, getExercisesByMuscles, type Exercise } from '@/db/queries';
+import { getAllExercises, getExercisesByMuscles, type Exercise } from '@/db/queries';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 
@@ -13,26 +13,6 @@ export function useExercises() {
       setLoading(false);
     });
   }, [db]);
-
-  return { exercises, loading };
-}
-
-export function useExercisesByMuscle(muscle: string | null) {
-  const db = useSQLiteContext();
-  const [exercises, setExercises] = useState<Exercise[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!muscle) {
-      setExercises([]);
-      return;
-    }
-    setLoading(true);
-    getExercisesByMuscle(db, muscle).then((data) => {
-      setExercises(data);
-      setLoading(false);
-    });
-  }, [db, muscle]);
 
   return { exercises, loading };
 }
