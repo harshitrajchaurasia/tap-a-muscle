@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, Tabs } from 'expo-router';
-import { Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
@@ -35,6 +35,13 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Tap a Muscle',
+          // the app's own icon in front of its name, as on the home screen and the browser tab
+          headerTitle: ({ children }) => (
+            <View style={styles.headerRow}>
+              <Image source={require('@/assets/images/favicon.png')} style={styles.titleIcon} />
+              <Text style={{ fontFamily: headingFont, fontSize: 27, color: c.barText }} numberOfLines={1}>{children}</Text>
+            </View>
+          ),
           tabBarLabel: 'Muscles',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'body' : 'body-outline'} size={layout.tabIconSize} color={color} />
@@ -97,6 +104,14 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  titleIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)', // the tile is the same dark as the bar; the ring shows its edge
+    marginRight: spacing.sm + 2,
   },
   back: {
     fontFamily: labelFont,
